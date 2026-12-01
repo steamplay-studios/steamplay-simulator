@@ -488,7 +488,13 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 }
 @media (max-width: 600px) {
   /* phones: the tutorial menu opens across the whole screen under the top bar, and scrolls inside itself if it's taller than the screen */
-  .projmenu { position: fixed; top: 58px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .projmenu { position: fixed; top: 58px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+}
+.projmenu > * { flex-shrink: 0; } /* when the menu is shorter than its list, it scrolls instead of squashing the items together */
+@media (max-width: 520px) {
+  /* narrow phones: a label that doesn't fit goes onto two lines inside its button, instead of spilling past the edge */
+  .boardtools .zoom button { white-space: normal; line-height: 1.15; font-size: 12px; min-width: 0; flex: 0 1 auto; overflow-wrap: anywhere; }
+  .boardtools .zoom #undoBtn, .boardtools .zoom #redoBtn, .boardtools .zoom #zoomFit { flex: 0 0 auto; min-width: 32px; }
 }
 
 </style>
@@ -496,7 +502,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.154</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.155</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -531,7 +537,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
       <button data-tab="print">Print</button>
     </nav>
     <div id="panelBody" class="panelbody"></div>
-    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.154.</details></footer>
+    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.155.</details></footer>
   </aside>
   <section id="mkPane" class="mkpane">
     <div id="mkHead" class="mkhead"></div>
@@ -2306,7 +2312,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
   }
   const memberKnown = () => true; // members are logged in on the website; without a name the mark says "STEAMPlay member"
   function licenceStamp() {
-    const m = MEMBER || { name: (S && S.testMember) || (isProto ? 'STEAMPlay prototype (not for sharing)' : 'STEAMPlay member'), email: '' };
+    const m = MEMBER || { name: (S && S.testMember) || (isProto ? 'STEAMPlay prototype (not for sharing)' : 'STEAMPlay subscriber'), email: '' };
     const d = new Date(), date = d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
     let h = 2166136261; for (const ch of m.name + '|' + m.email + '|' + d.toISOString()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
     const id = h.toString(36).toUpperCase().slice(0, 6);
@@ -2326,7 +2332,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
   })();
   const canDownload = () => OFFICIAL && (!isFreeEd || (!isCreate() && ED.freeDownloads.includes(PROJECT.id)));
   const joinLink = (label) => ED.joinUrl ? '<a class="joinbtn" href="' + esc(ED.joinUrl) + '" target="_top" rel="noopener">' + esc(label || 'Join STEAMPlay') + '</a>' : '';
-  const membersNote = (what) => '<div class="membersnote"><b>🔒 Members only</b><p>' + what + '</p>' + joinLink('Become a member') + '</div>';
+  const membersNote = (what) => '<div class="membersnote"><b>🔒 Subscribers only</b><p>' + what + '</p>' + joinLink('Become a subscriber') + '</div>';
   let PROJECT = PROJECTS[ORDER[0]];
   const EXT_ALL = window.STEAMPLAY_EXT_ALL || {};
   const EXT_VERSION = window.STEAMPLAY_EXT_VERSION || '';
@@ -4627,7 +4633,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
   }
   // print/export buttons, with the teacher-notes tick box
   function dlButtons(both) {
-    if (!canDownload()) return membersNote(isCreate() ? 'Members can download step cards (PDF and PowerPoint) and save their builds to open again later.' : 'Members can download this tutorial\'s step cards as a PDF or PowerPoint.');
+    if (!canDownload()) return membersNote(isCreate() ? 'Subscribers can download step cards (PDF and PowerPoint) and save their builds to open again later.' : 'Subscribers can download this tutorial\'s step cards as a PDF or PowerPoint.');
     return (isProto ? '<label class="crlab">Downloader name (prototype testing only)<input id="testMember" value="' + esc(S.testMember || '') + '" placeholder="e.g. Jo Teacher"></label>' : '') +
       '<div class="btnrow wrap"><button data-act="pdf" class="primary">Download PDF</button><button data-act="pptx"' + (both ? ' class="primary"' : '') + '>Download PowerPoint</button></div>' +
       (hasTeacher(teacherData()) ? '<label class="tnote"><input type="checkbox" data-tn' + (S.teacherNotes ? ' checked' : '') + '> Include teacher notes <span class="muted small">(PDF: a last page; PowerPoint: speaker notes and discussion slides)</span></label>' : '') +
@@ -6278,20 +6284,20 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
     $('#projBtnText').textContent = isCreate() ? '✎ Create your own' + crName : (PROJECT.free ? '▶ ' : tnum(PROJECT.id) + '. ') + PROJECT.title;
     // Create your own and Free play come first, so they stay easy to find however many tutorials there are
     const extras = '<button class="tutitem create' + (isCreate() ? ' on' : '') + '" data-tut="create"><span class="tutnum">✎</span><span><b>Create your own</b><small>' + (isFreeEd ? 'Build anything and play, measure with a multimeter, and test your code.' : 'Build anything and play, measure with a multimeter, or make your own step cards.') + '</small></span><span class="tutkind">' + (isCreate() ? (PROJECT.microbit ? 'micro:bit' : 'battery') : 'any') + '</span></button>' +
-      (isFreeEd ? '<button class="tutitem locked" data-locked="savebuild"><span class="tutnum">🔒</span><span><b>Save or open a build</b><small>' + (S.lockShow === 'savebuild' ? 'Saving your builds to open again later is for STEAMPlay members. ' + joinLink('Become a member') : 'Save a build from Create your own to a file, and open it again later.') + '</small></span><span class="tutkind">Members</span></button>' : '<button class="tutitem create" data-openbuild="1"><span class="tutnum">📂</span><span><b>Open a saved build</b><small>Open a build file you saved from Create your own, to keep working on it.</small></span><span class="tutkind">file</span></button>') +
-      (isFreeEd ? '<button class="tutitem locked" data-locked="report"><span class="tutnum">🔒</span><span><b>Report a bug or share a project</b><small>' + (S.lockShow === 'report' ? 'Sending bug reports and projects to STEAMPlay is for members. ' + joinLink('Become a member') : 'Something not working, or made something great for your class? Send us exactly what\'s on your screen.') + '</small></span><span class="tutkind">Members</span></button>'
+      (isFreeEd ? '<button class="tutitem locked" data-locked="savebuild"><span class="tutnum">🔒</span><span><b>Save or open a build</b><small>' + (S.lockShow === 'savebuild' ? 'Saving your builds to open again later is for STEAMPlay subscribers. ' + joinLink('Become a subscriber') : 'Save a build from Create your own to a file, and open it again later.') + '</small></span><span class="tutkind">Subscribers</span></button>' : '<button class="tutitem create" data-openbuild="1"><span class="tutnum">📂</span><span><b>Open a saved build</b><small>Open a build file you saved from Create your own, to keep working on it.</small></span><span class="tutkind">file</span></button>') +
+      (isFreeEd ? '<button class="tutitem locked" data-locked="report"><span class="tutnum">🔒</span><span><b>Report a bug or share a project</b><small>' + (S.lockShow === 'report' ? 'Sending bug reports and projects to STEAMPlay is for subscribers. ' + joinLink('Become a subscriber') : 'Something not working, or made something great for your class? Send us exactly what\'s on your screen.') + '</small></span><span class="tutkind">Subscribers</span></button>'
         : '<button class="tutitem create" data-report="1"><span class="tutnum">🐞</span><span><b>Report a bug or share a project</b><small>Something not working, or made something great for your class? Send us exactly what\'s on your screen.</small></span><span class="tutkind">send</span></button>') + '<div class="menudiv"></div>';
     $('#projMenu').innerHTML = extras + ORDER.map((id) => {
       const p = PROJECTS[id], acc = access(id);
       if (acc === 'soon') return ''; // not checked yet: left off the free and members pages
-      if (acc === 'members') return '<button class="tutitem locked" data-locked="' + id + '"><span class="tutnum">🔒</span><span><b>' + esc(p.title) + '</b><small>' + (S.lockShow === id ? 'This tutorial is for STEAMPlay members. ' + joinLink('Become a member') : esc(p.tagline)) + '</small></span><span class="tutkind">Members</span></button>';
+      if (acc === 'members') return '<button class="tutitem locked" data-locked="' + id + '"><span class="tutnum">🔒</span><span><b>' + esc(p.title) + '</b><small>' + (S.lockShow === id ? 'This tutorial is for STEAMPlay subscribers. ' + joinLink('Become a subscriber') : esc(p.tagline)) + '</small></span><span class="tutkind">Subscribers</span></button>';
       return '<button class="tutitem' + (id === PROJECT.id ? ' on' : '') + '" data-tut="' + id + '"><span class="tutnum">' + (done[id] ? '✓' : tnum(id)) + '</span><span><b>' + esc(p.title) + '</b><small>' + esc(p.tagline) + '</small></span><span class="tutkind">' + (p.microbit ? 'micro:bit' : 'battery') + '</span></button>';
     }).join('') + (Object.keys(done).length ? '<div class="menudiv"></div><button class="tutclear" data-clear="1">Clear my progress</button>' : '');
   }
   function setProject(id) {
     if (INITED) MOVED = true;
     if (id === 'free-play') id = 'create'; // Free play is now part of Create your own
-    if (PROJECTS[id] && access(id) !== 'open') { if (!PROJECT) id = ORDER.find((k) => access(k) === 'open'); else { toast(access(id) === 'soon' ? 'That tutorial is coming soon.' : 'That tutorial is for STEAMPlay members.', 'warn'); return; } }
+    if (PROJECTS[id] && access(id) !== 'open') { if (!PROJECT) id = ORDER.find((k) => access(k) === 'open'); else { toast(access(id) === 'soon' ? 'That tutorial is coming soon.' : 'That tutorial is for STEAMPlay subscribers.', 'warn'); return; } }
     // leaving Create your own: save it now, with both micro:bits' code
     if (isCreate() && id !== 'create') { clearTimeout(crSave.t); try { localStorage.setItem(CREATE_KEY, JSON.stringify(crSnapshot())); } catch (e) { /* storage off */ } }
     if (id === 'create') { let snap = null; try { snap = JSON.parse(localStorage.getItem(CREATE_KEY) || 'null'); } catch (e) { /* none */ } setCreate(snap); return; }
@@ -6454,7 +6460,31 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
       S.selected = null; S.pick = null; refreshTrays(); render();
     }, true);
     window.addEventListener('resize', () => applyZoom());
-    $('#projBtn').addEventListener('click', (ev) => { ev.stopPropagation(); $('#projMenu').hidden = !$('#projMenu').hidden; });
+    // phones: the website may show only part of the simulator's box (its header covers the top of the screen), so the
+    // tutorial menu is kept inside the part that's actually on screen, and scrolls by itself when the list is longer
+    let VIS = null;
+    const fitMenu = () => {
+      const m = $('#projMenu'); if (!m) return;
+      if (m.hidden || !matchMedia('(max-width: 600px)').matches) { m.style.top = ''; m.style.maxHeight = ''; return; }
+      const top = Math.max(58, (VIS ? VIS.top : 0) + 8), bottom = (VIS ? Math.min(VIS.bottom, innerHeight) : innerHeight) - 8;
+      m.style.top = top + 'px'; m.style.maxHeight = Math.max(160, bottom - top) + 'px';
+    };
+    try {
+      // two probes (top half and bottom half of the box): a single one wouldn't notice the page scrolling while the same amount stays visible
+      const R = { t: null, b: null };
+      const io = new IntersectionObserver((es) => {
+        for (const e of es) R[e.target.dataset.half] = e.intersectionRect && e.intersectionRect.height > 0 ? { top: e.intersectionRect.top, bottom: e.intersectionRect.bottom } : null;
+        const t = R.t || R.b, bt = R.b || R.t;
+        VIS = t && bt ? { top: t.top, bottom: bt.bottom } : null; fitMenu();
+      }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
+      ['t', 'b'].forEach((h) => {
+        const probe = document.createElement('div'); probe.dataset.half = h;
+        probe.style.cssText = 'position:fixed;left:0;width:100%;height:50%;top:' + (h === 't' ? '0' : '50%') + ';pointer-events:none;visibility:hidden;z-index:-1';
+        document.body.appendChild(probe); io.observe(probe);
+      });
+    } catch (e) { /* older browsers: the menu still fits the box */ }
+    window.addEventListener('resize', fitMenu);
+    $('#projBtn').addEventListener('click', (ev) => { ev.stopPropagation(); $('#projMenu').hidden = !$('#projMenu').hidden; fitMenu(); if (!$('#projMenu').hidden) $('#projMenu').scrollTop = 0; });
     $('#projMenu').addEventListener('click', (ev) => {
       const c = ev.target.closest('[data-clear]');
       if (c) {
