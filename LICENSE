@@ -1,0 +1,19 @@
+Copyright (c) 2026 STEAMPlay Studios. All rights reserved.
+
+The STEAMPlay Simulator (index.html), including its code, tutorials, text, drawings and design,
+is the property of STEAMPlay Studios (www.steamplaystudios.com.au).
+
+No licence is granted. You may not copy, host, modify, resell or redistribute this software or any
+part of it, in whole or in part, without prior written permission from STEAMPlay Studios.
+Using the simulator through the STEAMPlay website is permitted.
+
+Third-party parts included in index.html keep their own licences:
+- Microsoft MakeCode for micro:bit (font and icon data, block wording, code): MIT licence
+- Kitronik pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver (in the STEAMplay extension):
+  MIT licence, Copyright (c) 2017 Kitronik Ltd
+- Fritzing parts library drawings (LED, resistor, button, buzzer), adapted: CC BY-SA 3.0;
+  the adapted drawings are shared under the same licence
+- acorn 8.18.0 (c) 2012-2022 Marijn Haverbeke and contributors: MIT licence
+- LZMA-JS (c) 2016 Nathan Rugg: MIT licence
+- PptxGenJS (c) 2015-2022 Brent Ely, including JSZip: MIT licence
+- pdf-lib (loaded from a public CDN when making PDFs) (c) 2019 Andrew Dillon: MIT licence
