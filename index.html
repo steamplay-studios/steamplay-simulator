@@ -466,13 +466,17 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 }
 .unofficial{background:#b3261e;color:#fff;font-weight:700;padding:8px 14px;text-align:center;font-size:14px}.unofficial a{color:#fff;text-decoration:underline}
 @media (max-width: 900px) { .boardarea .boardscroll { flex: none; } } /* phones: the board box keeps its own height and scrolls inside when zoomed in */
+/* narrow boards (e.g. inside the website's 980 px box): the instruction gets its own full line and the buttons sit in a row underneath, instead of squeezing the words into a thin column */
+.boardtools { flex-wrap: wrap; row-gap: 6px; }
+.boardtools .status { flex: 1 1 340px; }
+.boardtools .zoom { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta">beta v0.9.150</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta">beta v0.9.151</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
