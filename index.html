@@ -496,13 +496,15 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
   .boardtools .zoom button { white-space: normal; line-height: 1.15; font-size: 12px; min-width: 0; flex: 0 1 auto; overflow-wrap: anywhere; }
   .boardtools .zoom #undoBtn, .boardtools .zoom #redoBtn, .boardtools .zoom #zoomFit { flex: 0 0 auto; min-width: 32px; }
 }
+.orsign { font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.signinlink { color: var(--orange-d); font-weight: 800; text-decoration: underline; }
 
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.155</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.156</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -537,7 +539,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
       <button data-tab="print">Print</button>
     </nav>
     <div id="panelBody" class="panelbody"></div>
-    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.155.</details></footer>
+    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.156.</details></footer>
   </aside>
   <section id="mkPane" class="mkpane">
     <div id="mkHead" class="mkhead"></div>
@@ -2331,7 +2333,16 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
     } catch (e) { return true; }
   })();
   const canDownload = () => OFFICIAL && (!isFreeEd || (!isCreate() && ED.freeDownloads.includes(PROJECT.id)));
-  const joinLink = (label) => ED.joinUrl ? '<a class="joinbtn" href="' + esc(ED.joinUrl) + '" target="_top" rel="noopener">' + esc(label || 'Join STEAMPlay') + '</a>' : '';
+  // on the website, "or sign in" asks the website to open its own log-in box (the same one its other log-in buttons open)
+  const canSignIn = () => isSite && window.parent !== window;
+  const joinLink = (label) => ED.joinUrl ? '<a class="joinbtn" href="' + esc(ED.joinUrl) + '" target="_top" rel="noopener">' + esc(label || 'Join STEAMPlay') + '</a>' +
+    (canSignIn() ? '<span class="orsign"> or <a href="#" class="signinlink" data-signin="1">sign in</a></span>' : '') : '';
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('[data-signin]'); if (!a) return;
+    ev.preventDefault(); ev.stopPropagation();
+    try { window.parent.postMessage({ type: 'steamplay-login' }, '*'); } catch (e) { /* not embedded */ }
+    const m = document.querySelector('#projMenu'); if (m) m.hidden = true;
+  }, true);
   const membersNote = (what) => '<div class="membersnote"><b>🔒 Subscribers only</b><p>' + what + '</p>' + joinLink('Become a subscriber') + '</div>';
   let PROJECT = PROJECTS[ORDER[0]];
   const EXT_ALL = window.STEAMPLAY_EXT_ALL || {};
