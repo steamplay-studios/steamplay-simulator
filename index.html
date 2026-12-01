@@ -202,8 +202,8 @@ b.or { color: var(--orange-d); }
 /* phones: parts strip under the board */
 .minitray { display: none; }
 @media (max-width: 900px) {
-  /* all seven parts fit across the screen: no sideways scrolling needed (dragging a part would block the scroll) */
-  .minitray { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 6px 6px 8px; order: 3; border-top: 1px solid var(--line); }
+  /* all eight parts fit across the screen: no sideways scrolling needed (dragging a part would block the scroll) */
+  .minitray { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding: 6px 6px 8px; order: 3; border-top: 1px solid var(--line); }
   .minitray .trayitem { min-width: 0; padding: 5px 1px 4px; font-size: 10px; border-radius: 10px; }
   .minitray .trayitem svg { width: 100%; max-width: 36px; height: 22px; }
   .minitray .trayitem span { max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; letter-spacing: -0.2px; }
@@ -470,13 +470,33 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 .boardtools { flex-wrap: wrap; row-gap: 6px; }
 .boardtools .status { flex: 1 1 340px; }
 .boardtools .zoom { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+/* licence notice: the rights line always shows; the full credits fold away under "Licences" */
+.foot details.lic { display: inline; }
+.foot details.lic summary { display: inline; cursor: pointer; color: var(--orange-d); font-weight: 700; list-style: none; white-space: nowrap; }
+.foot details.lic summary::-webkit-details-marker { display: none; }
+.foot details.lic summary::after { content: ' ▸'; }
+.foot details.lic[open] summary::after { content: ' ▾'; }
+.foot details.lic[open] { display: block; margin-top: 4px; }
+#circBtn .short { display: none; }
+@media (max-width: 520px) {
+  /* phones: the board buttons stay on one row */
+  .boardtools .zoom { flex-wrap: nowrap; gap: 4px; margin-left: 0; width: 100%; justify-content: flex-start; }
+  .boardtools .zoom button { padding: 4px 6px; min-width: 32px; font-size: 13px; white-space: nowrap; }
+  #circBtn .long { display: none; }
+  #circBtn .short { display: inline; }
+  .minitray .trayitem span { font-size: 9px; letter-spacing: -0.3px; }
+}
+@media (max-width: 600px) {
+  /* phones: the tutorial menu opens across the whole screen under the top bar, and scrolls inside itself if it's taller than the screen */
+  .projmenu { position: fixed; top: 58px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+}
 
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta">beta v0.9.151</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta">beta v0.9.153</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -511,7 +531,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
       <button data-tab="print">Print</button>
     </nav>
     <div id="panelBody" class="panelbody"></div>
-    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence).</footer>
+    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence).</details></footer>
   </aside>
   <section id="mkPane" class="mkpane">
     <div id="mkHead" class="mkhead"></div>
@@ -3376,7 +3396,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
     const btn = $('#circBtn'); if (!btn) return;
     btn.hidden = !mb2On();
     const c = circView();
-    btn.textContent = c === 'both' ? 'Showing: both' : 'Showing: micro:bit ' + c;
+    btn.innerHTML = c === 'both' ? '<span class="long">Showing: b</span><span class="short">B</span>oth' : '<span class="long">Showing: </span>micro:bit ' + c;
   }
   let lastView = '';
   function applyZoom() {
