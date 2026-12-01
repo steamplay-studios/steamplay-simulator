@@ -498,13 +498,15 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 }
 .orsign { font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .signinlink { color: var(--orange-d); font-weight: 800; text-decoration: underline; }
+.statbtn { min-height: 32px; padding: 4px 12px; font-size: 13px; margin-left: 6px; vertical-align: middle; }
+.statbtn.go { background: #2e9a52; border-color: #2e9a52; color: #fff; }
 
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.156</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.157</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -539,7 +541,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
       <button data-tab="print">Print</button>
     </nav>
     <div id="panelBody" class="panelbody"></div>
-    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.156.</details></footer>
+    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.157.</details></footer>
   </aside>
   <section id="mkPane" class="mkpane">
     <div id="mkHead" class="mkhead"></div>
@@ -3263,8 +3265,15 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
     let dr = '';
     if (D && D.preview) dr += partSVG(D.preview.part, { dragging: true, bad: !D.preview.ok });
     $('#drag').innerHTML = dr;
-    $('#mbstatus').textContent = statusText();
+    const sh = statusHTML(); if ($('#mbstatus').dataset.html !== sh) { $('#mbstatus').innerHTML = sh; $('#mbstatus').dataset.html = sh; }
     renderSelBar();
+  }
+  // a finished battery tutorial: the line above the circuit gives the next thing to do, as a button (on a phone it may be all you can see)
+  function statusHTML() {
+    if (!D && !S.short && S.mode === 'guided' && !PROJECT.microbit && PROJECT.steps && PROJECT.steps.length && S.step >= PROJECT.steps.length)
+      return S.batOn ? '<span>It\'s on!</span> <button class="statbtn" data-statpower="0">Switch OFF</button>'
+        : '<span>Circuit finished!</span> <button class="statbtn go" data-statpower="1">Switch the battery pack ON</button>';
+    return esc(statusText());
   }
   function statusText() {
     if (D && D.preview && D.preview.kit) return D.preview.ok ? 'Let go to plug it into ' + outName(D.preview.part.ch, D.preview.part.type) + '.' : outName(D.preview.part.ch, D.preview.part.type) + ' is taken. Move to a free one.';
@@ -6423,6 +6432,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "siren-
     });
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('#pwrBtn').addEventListener('click', () => setBattery(!S.batOn));
+    $('#mbstatus').addEventListener('click', (ev) => { const b = ev.target.closest('[data-statpower]'); if (b) setBattery(b.dataset.statpower === '1'); });
     $('#runBtn').addEventListener('click', () => { if (S.running) stopRun(); else { S.tab = 'run'; renderPanel(); startRun(); } });
     $('#zoomIn').addEventListener('click', () => { S.zoomFit = false; S.zoom = Math.min(2.5, S.zoom * 1.25); applyZoom(); });
     $('#zoomOut').addEventListener('click', () => { S.zoomFit = false; S.zoom = Math.max(0.4, S.zoom / 1.25); applyZoom(); });
