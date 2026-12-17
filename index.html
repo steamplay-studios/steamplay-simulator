@@ -240,7 +240,9 @@ b.or { color: var(--orange-d); }
 /* closed: kept laid out off screen, so MakeCode's blocks stay drawn and are there straight away when it opens again */
 .mkpane { display: flex; flex-direction: column; position: fixed; left: -12000px; top: 0; width: 900px; height: 700px; visibility: hidden; pointer-events: none; }
 body.mk .mkpane { position: static; left: auto; width: auto; height: auto; visibility: visible; pointer-events: auto; }
-body.mk .layout { grid-template-columns: minmax(340px, 1fr) minmax(520px, 60vw); }
+/* MakeCode gets the whole width (the circuit comes back with "Show the circuit"), so its block categories and Download button show in full */
+body.mk .layout { grid-template-columns: 1fr; }
+body.mk .boardwrap { display: none; }
 body.mk .panel { display: none; }
 body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: #fff; }
 .mkhead { padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fffdfa; display: flex; flex-direction: column; gap: 6px; }
@@ -549,7 +551,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.220</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.221</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -584,7 +586,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
       <button data-tab="print">Print</button>
     </nav>
     <div id="panelBody" class="panelbody"></div>
-    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.220.</details></footer>
+    <footer class="foot"><b>© 2026 STEAMPlay Studios. All rights reserved.</b> Not to be copied or hosted elsewhere without permission. <details class="lic"><summary>Licences</summary>Works with code from MakeCode for micro:bit. Uses font and icon data from Microsoft MakeCode (MIT licence). LED, resistor, button and buzzer drawings adapted from the <a href="https://github.com/fritzing/fritzing-parts" target="_blank" rel="noopener">Fritzing parts library</a> (CC BY-SA 3.0); the adapted drawings are shared under the same licence. Breakout pinout matches the Kitronik 5664. The STEAMplay extension includes code from Kitronik's pxt-kitronik-I2C-16-servo and pxt-kitronik-motor-driver extensions (MIT licence, Copyright (c) 2017 Kitronik Ltd). Block pictures are drawn by STEAMPlay using block wording from MakeCode (MIT licence); code is read with acorn (MIT licence). Simulator version 0.9.221.</details></footer>
   </aside>
   <section id="mkPane" class="mkpane">
     <div id="mkHead" class="mkhead"></div>
@@ -6755,9 +6757,9 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "jingle
     const h = $('#mkHead'); if (!h) return;
     let step = '';
     if (learnCode() && !codeFinished()) step = '<div class="mkstep"><b>Code step ' + (S.cstep + 1) + ' of ' + PROJECT.codeSteps.length + ':</b> ' + esc(PROJECT.codeSteps[S.cstep].text) + '</div>';
-    else if (learnCode()) step = '<div class="mkstep good"><b>Code finished!</b> Press Run to try it on the circuit.</div>';
+    else if (learnCode()) step = '<div class="mkstep good"><b>Code finished!</b> ' + (AUTORUN ? 'Show the circuit, then switch the power ON to try it.' : 'Press Run to try it on the circuit.') + '</div>';
     const hint = codePinHint();
-    h.innerHTML = '<div class="mkbar"><b>MakeCode</b><span class="muted small" id="mkStatus">' + esc(status || (mk.ready ? 'Connected: your blocks run on the board as you build' : mk.failed ? 'Not connected' : 'Connecting…')) + '</span><button id="mkClose">Back to board</button></div>' + step +
+    h.innerHTML = '<div class="mkbar"><b>MakeCode</b><span class="muted small" id="mkStatus">' + esc(status || (mk.ready ? 'Connected: your blocks run on the board as you build' : mk.failed ? 'Not connected' : 'Connecting…')) + '</span><button id="mkClose" class="primary">Show the circuit</button></div>' + step +
       (hint ? '<div class="errbox">' + esc(hint) + '</div>' : '');
     $('#mkClose').onclick = closeMK;
     $('#mkFail').hidden = !mk.failed;
@@ -7066,6 +7068,18 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "jingle
       if (typing) return;
       const k = ev.key.toLowerCase();
       if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (k === 'z' || k === 'y')) { ev.preventDefault(); stepHistory(k === 'y' || ev.shiftKey ? 1 : -1); return; }
+      // → does the next step for you (like "Do this step for me"), ← takes the last one back out (like Ctrl+Z)
+      if ((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && S.selected == null && !document.body.classList.contains('mk') && !isCreate()) {
+        if (S.running || S.batOn) { toast('Switch the power OFF first, then use the arrow keys to build.', 'warn'); ev.preventDefault(); return; }
+        ev.preventDefault();
+        if (S.tab !== 'build') { S.tab = 'build'; renderPanel(); }
+        const vis = (sel) => [...document.querySelectorAll(sel)].find((x) => x.offsetParent && !x.disabled);
+        // circuit steps first; once the circuit is done, the arrows flip through the code steps
+        const next = vis('[data-act="copy-step"]'), csNext = vis('[data-act="cs-next"]'), csPrev = vis('[data-act="cs-prev"]');
+        if (ev.key === 'ArrowLeft') { if (!next && csPrev) csPrev.click(); else stepHistory(-1); return; }
+        if (next) { next.click(); setTimeout(scrollToStep, 60); } else if (csNext) csNext.click(); else toast('All the steps are done.', 'good');
+        return;
+      }
       if (S.selected == null) return;
       const p = S.parts.find((x) => x.id === S.selected);
       if (!p) return;
