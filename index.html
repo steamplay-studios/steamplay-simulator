@@ -551,7 +551,7 @@ body.mk .mkpane { display: flex; flex-direction: column; min-height: 0; border-l
 <body>
 <header class="top">
   <div class="brand"><span class="mark">STEAM<b>Play</b></span><span class="appname">Simulator</span></div>
-  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.221</span>
+  <div class="proj"><button id="projBtn" class="projbtn"><span class="label">Tutorial</span><b id="projBtnText"></b><span class="caret">▾</span></button><span class="beta" hidden>v0.9.222</span>
     <div id="projMenu" class="projmenu" hidden></div></div>
   <button id="pwrBtn" class="pwr" hidden><span class="pdot"></span>Power OFF</button>
   <button id="runBtn" class="run">Run</button>
@@ -4244,7 +4244,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "jingle
       if (p.type !== 'transistor' || !sol.tr || !sol.tr[p.id]) continue;
       const t = sol.tr[p.id];
       if (t.ib > 0.005) out.push(['warn', 'The transistor\'s base current is ' + mA(t.ib) + '. Put a resistor (10 kΩ) between the pin and B so the base only gets a tiny current.']);
-      if (t.vce < -0.5) out.push(['warn', 'The transistor looks backwards. For a BC337 with the flat side facing you, the legs are C, B, E: C goes to the LED, E goes to GND.']);
+      if (t.vce < -0.5) out.push(['warn', 'The transistor looks backwards. For a BC337 transistor with the flat side facing you, the legs are C, B, E: C goes to the LED, E goes to GND.']);
     }
     for (const { part, hole } of E.lonelyLeads(withLegs(S.parts), mbOn, mb2bb() ? [1, 3] : [1])) out.push(['warn', 'The ' + NAMES[part.type] + (part.type === 'wire' || part.type === 'battery' ? ' end' : ' leg') + ' in ' + E.shortHole(hole) + ' has nothing else in its ' + (E.parseHole(hole).kind === 'rail' ? 'rail' : 'column') + '.']);
     // pin checks, for each micro:bit and its own breadboard
@@ -6695,6 +6695,16 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "jingle
   // (workspacesync), we send it the tutorial project (importproject), and it sends every change back (workspacesave).
   const MK_URL = 'https://makecode.microbit.org/?controller=1#editor';
   const mk = { frame: null, ready: false, seq: 0, importId: null, timer: null, failed: false };
+  // the tutorial's own blocks for this code (saved from MakeCode), so MakeCode opens straight into blocks
+  // without first turning the JavaScript into blocks (that step can fail on phones)
+  function mkBlocks(code) {
+    const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim(), c = norm(code), P = PROJECT;
+    if (!c || !P) return '';
+    if (P.codeBlocks && norm(P.code) === c) return P.codeBlocks;
+    if (P.code2Blocks && norm(P.code2) === c) return P.code2Blocks;
+    for (const st of P.codeSteps || []) if (st && st.blocks && norm(st.code) === c) return st.blocks;
+    return '';
+  }
   function mkProject() {
     const ver = window.STEAMPLAY_EXT_VERSION || 'v0.7.0';
     if (S.codeFiles && S.codeFiles['main.ts'] != null && S.codeFiles['pxt.json']) {
@@ -6704,7 +6714,7 @@ window.SP_EDITION={"edition": "site", "ready": ["safety", "led-battery", "jingle
     const cfg = { name: 'STEAMPlay ' + PROJECT.title, description: '', dependencies: { core: '*', radio: '*', 'pxt-steamplay': 'github:steamplay-studios/pxt-steamplay#' + ver }, files: ['main.blocks', 'main.ts', 'README.md'], preferredEditor: 'blocksprj' };
     return {
       header: { target: 'microbit', targetVersion: undefined, editor: 'blocksprj', name: cfg.name, meta: {}, pubId: '', pubCurrent: false },
-      text: { 'pxt.json': JSON.stringify(cfg, null, 4), 'main.ts': S.code || '', 'main.blocks': '', 'README.md': ' ' },
+      text: { 'pxt.json': JSON.stringify(cfg, null, 4), 'main.ts': S.code || '', 'main.blocks': mkBlocks(S.code), 'README.md': ' ' },
     };
   }
   function mkPost(msg) { try { mk.frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* frame gone */ } }
